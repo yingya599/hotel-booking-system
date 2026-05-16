@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>订单录入</h3>
+<form method="post" class="row g-3 mb-3">
+  {{ form.hidden_tag() }}
+  <div class="row mb-2">
+    <div class="col-md-3">{{ form.customer_id.label }} {{ form.customer_id(class="form-control") }}</div>
+    <div class="col-md-3">{{ form.customer_name.label }} {{ form.customer_name(class="form-control") }}</div>
+    <div class="col-md-3">{{ form.contact.label }} {{ form.contact(class="form-control") }}</div>
+    <div class="col-md-3">{{ form.member_level.label }} {{ form.member_level(class="form-select") }}</div>
+  </div>
+  <div class="row mb-2">
+    <div class="col-md-3">{{ form.order_date.label }} {{ form.order_date(class="form-control") }}</div>
+    <div class="col-md-3">{{ form.room_type_id.label }} {{ form.room_type_id(class="form-select") }}</div>
+    <div class="col-md-6"></div>
+  </div>
+  <div class="row mb-2">
+    <div class="col-md-3">{{ form.check_in_date.label }} {{ form.check_in_date(class="form-control") }}</div>
+    <div class="col-md-3">{{ form.check_out_date.label }} {{ form.check_out_date(class="form-control") }}</div>
+    <div class="col-md-2">{{ form.rooms.label }} {{ form.rooms(class="form-control") }}</div>
+    <div class="col-md-2">{{ form.nights.label }} {{ form.nights(class="form-control") }}</div>
+    <div class="col-md-2">{{ form.price_per_night.label }} {{ form.price_per_night(class="form-control") }}</div>
+    <div class="col-md-2">{{ form.revenue.label }} {{ form.revenue(class="form-control") }}</div>
+  </div>
+  <div class="row mb-2">
+    <div class="col-md-10">{{ form.notes.label }} {{ form.notes(class="form-control") }}</div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button class="btn btn-primary w-100" type="submit">保存</button>
+    </div>
+  </div>
+</form>
+
+<h4>订单记录</h4>
+<div class="table-responsive">
+  <table class="table table-sm table-striped table-bordered">
+    <thead>
+      <tr>
+        <th>客户 ID</th>
+        <th>客户姓名</th>
+        <th>联系方式</th>
+        <th>会员等级</th>
+        <th>订单日期</th>
+        <th>房型</th>
+        <th>预订间数</th>
+        <th>入住日期</th>
+        <th>离店日期</th>
+        <th>间夜</th>
+        <th>单价（元/晚）</th>
+        <th>订单收入</th>
+        <th>备注 / 跟进</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for s in sales %}
+      <tr>
+        <td>{{ s.customer_id or '-' }}</td>
+        <td>{{ s.customer_name }}</td>
+        <td>{{ s.contact or '-' }}</td>
+        <td>{{ s.member_level or '-' }}</td>
+        <td>{{ s.order_date }}</td>
+        <td>{{ s.room_type.name if s.room_type else '-' }}</td>
+        <td>{{ s.rooms }}</td>
+        <td>{{ s.check_in_date }}</td>
+        <td>{{ s.check_out_date }}</td>
+        <td>{{ s.nights }}</td>
+        <td>{{ "%.2f"|format(s.price_per_night) }}</td>
+        <td>{{ "%.2f"|format(s.revenue) }}</td>
+        <td>{{ s.notes or '-' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('delete_sale', sale_id=s.id) }}" style="display:inline;" onsubmit="return confirm('确定要删除这条订单记录吗？');">
+            <button type="submit" class="btn btn-danger btn-sm">删除</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

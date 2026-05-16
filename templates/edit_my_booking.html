@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}编辑入住信息{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3>编辑入住信息 - 订单 {{ booking.id }}</h3>
+  <p>房型：{{ booking.room_type.name if booking.room_type else '未知' }} | 入住：{{ booking.check_in_date }} - {{ booking.check_out_date }}</p>
+  <form method="post">
+    <div class="mb-3">
+      <label class="form-label">入住人姓名</label>
+      <input type="text" name="check_in_name" class="form-control" value="{{ booking.check_in_name or '' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">证件号</label>
+      <input type="text" name="check_in_id" class="form-control" value="{{ booking.check_in_id or '' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">联系方式</label>
+      <input type="text" name="contact" class="form-control" value="{{ booking.contact or '' }}">
+    </div>
+    <button type="submit" class="btn btn-primary">保存</button>
+    <a href="{{ url_for('my_bookings') }}" class="btn btn-secondary">返回</a>
+  </form>
+</div>
+{% endblock %}
+
+

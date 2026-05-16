@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}预订管理{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3>预订管理</h3>
+  {% if bookings %}
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>客户</th>
+        <th>房型</th>
+        <th>入住</th>
+        <th>离店</th>
+        <th>间数</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td>{{ b.id }}</td>
+        <td>{{ b.customer_name }}</td>
+        <td>{{ b.room_type.name if b.room_type else '未知' }}</td>
+        <td>{{ b.check_in_date }}</td>
+        <td>{{ b.check_out_date }}</td>
+        <td>{{ b.rooms }}</td>
+        <td>{{ b.status }}</td>
+        <td class="d-flex gap-1">
+          {% if b.status not in ['cancelled', 'completed'] %}
+            <a href="{{ url_for('admin_edit_booking', booking_id=b.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
+            <form method="post" action="{{ url_for('admin_update_booking_status', booking_id=b.id) }}">
+              <input type="hidden" name="status" value="confirmed">
+              <button type="submit" class="btn btn-sm btn-success">确认</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_update_booking_status', booking_id=b.id) }}">
+              <input type="hidden" name="status" value="cancelled">
+              <button type="submit" class="btn btn-sm btn-warning">取消</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_update_booking_status', booking_id=b.id) }}">
+              <input type="hidden" name="status" value="completed">
+              <button type="submit" class="btn btn-sm btn-secondary">完成</button>
+            </form>
+          {% else %}
+            <span class="text-muted">无操作</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>暂无预订记录。</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+

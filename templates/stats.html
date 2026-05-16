@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>销售统计</h3>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% if room_type_chart_data and room_type_chart_data.labels %}
+<div class="mb-5">
+  <h4>每日房型预订量（柱状图）</h4>
+  <canvas id="roomTypeChart" height="80"></canvas>
+  <script>
+    const roomTypeData = {{ room_type_chart_data|tojson }};
+    new Chart(document.getElementById('roomTypeChart'), {
+      type: 'bar',
+      data: {
+        labels: roomTypeData.labels,
+        datasets: roomTypeData.datasets
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: '预订间数'
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: '日期'
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top'
+          },
+          title: {
+            display: false
+          }
+        }
+      }
+    });
+  </script>
+</div>
+{% endif %}
+
+{% if revenue_chart_data and revenue_chart_data.labels %}
+<div class="mb-5">
+  <h4>每日总收入（折线图）</h4>
+  <canvas id="revenueChart" height="80"></canvas>
+  <script>
+    const revenueData = {{ revenue_chart_data|tojson }};
+    new Chart(document.getElementById('revenueChart'), {
+      type: 'line',
+      data: {
+        labels: revenueData.labels,
+        datasets: [{
+          label: '总收入',
+          data: revenueData.revenue,
+          borderColor: '#4e79a7',
+          backgroundColor: 'rgba(78, 121, 167, 0.1)',
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: '收入（元）'
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: '日期'
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top'
+          },
+          title: {
+            display: false
+          }
+        }
+      }
+    });
+  </script>
+</div>
+{% endif %}
+
+{% if not room_type_chart_data and not revenue_chart_data %}
+  <p>暂无数据</p>
+{% endif %}
+{% endblock %}

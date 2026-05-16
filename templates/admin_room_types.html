@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}房型管理{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3>房型管理</h3>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>名称</th>
+        <th>价格</th>
+        <th>总房量</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rt in room_types %}
+      <tr>
+        <td>{{ rt.id }}</td>
+        <td>{{ rt.name }}</td>
+        <td>{{ rt.price_per_night }}</td>
+        <td>{{ rt.total_rooms }}</td>
+        <td>{{ rt.status }}</td>
+        <td class="d-flex gap-1">
+          <form method="post" action="{{ url_for('admin_update_room_type_status', rt_id=rt.id) }}">
+            <input type="hidden" name="status" value="available">
+            <button type="submit" class="btn btn-sm btn-success">可用</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_update_room_type_status', rt_id=rt.id) }}">
+            <input type="hidden" name="status" value="maintenance">
+            <button type="submit" class="btn btn-sm btn-warning">维护</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_update_room_type_status', rt_id=rt.id) }}">
+            <input type="hidden" name="status" value="closed">
+            <button type="submit" class="btn btn-sm btn-secondary">停售</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_delete_room_type', rt_id=rt.id) }}" onsubmit="return confirm('确定删除该房型？');">
+            <button type="submit" class="btn btn-sm btn-danger">删除</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="text-muted">注：每日房量与价格等详细配置可继续在“房型配置”页面（/room_types）中维护。</p>
+</div>
+{% endblock %}
+
+

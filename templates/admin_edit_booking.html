@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}编辑预订{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3>编辑预订 - {{ booking.id }}</h3>
+  <p>客户：{{ booking.customer_name }} | 房型：{{ booking.room_type.name if booking.room_type else '未知' }}</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.check_in_date.label }} {{ form.check_in_date(class="form-control") }}
+    </div>
+    <div class="mb-3">
+      {{ form.check_out_date.label }} {{ form.check_out_date(class="form-control") }}
+    </div>
+    <div class="mb-3">
+      {{ form.rooms.label }} {{ form.rooms(class="form-control") }}
+    </div>
+    <div class="mb-3">
+      {{ form.status.label }} {{ form.status(class="form-select") }}
+    </div>
+    <div class="mb-3">
+      {{ form.notes.label }} {{ form.notes(class="form-control") }}
+    </div>
+    <button type="submit" class="btn btn-primary">保存</button>
+    <a href="{{ url_for('admin_bookings') }}" class="btn btn-secondary">返回</a>
+  </form>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}登录{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card card-shadow p-4">
+      <h2 class="page-title text-center mb-3">登录</h2>
+      <p class="sub-text text-center mb-4">请输入账号密码进入系统</p>
+      <form method="post">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.username.label }} {{ form.username(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.password.label }} {{ form.password(class="form-control") }}
+        </div>
+        <div class="mb-3 form-check">
+          {{ form.remember(class="form-check-input") }} {{ form.remember.label(class="form-check-label") }}
+        </div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary">登录</button>
+          <a href="{{ url_for('register') }}" class="btn btn-outline-secondary">没有账号？去注册</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

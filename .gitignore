@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Database
+instance/hotel.db
+
+# IDE
+.idea/
+
+# Claude
+.claude/
+
+# Environment
+.env
+.venv/
+venv/
+
+# Large binary - download separately from https://ngrok.com
+ngrok.exe

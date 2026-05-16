@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>酒店管理</h3>
+<form method="post" class="row g-3 mb-3">
+  {{ form.hidden_tag() }}
+  <div class="col-md-4">{{ form.name.label }} {{ form.name(class="form-control") }}</div>
+  <div class="col-md-3">{{ form.city.label }} {{ form.city(class="form-control") }}</div>
+  <div class="col-md-2">{{ form.star.label }} {{ form.star(class="form-control") }}</div>
+  <div class="col-md-3 d-flex align-items-end">
+    <button class="btn btn-primary w-100" type="submit">添加</button>
+  </div>
+</form>
+<table class="table table-sm table-striped">
+  <thead><tr><th>ID</th><th>酒店</th><th>城市</th><th>星级</th><th>操作</th></tr></thead>
+  <tbody>
+  {% for h in hotels %}
+    <tr>
+      <td>{{ h.id }}</td>
+      <td>{{ h.name }}</td>
+      <td>{{ h.city }}</td>
+      <td>{{ h.star }}</td>
+      <td>
+        <form method="post" action="{{ url_for('delete_hotel', hotel_id=h.id) }}" style="display:inline;" onsubmit="return confirm('确定要删除酒店 {{ h.name }} 吗？这将同时删除所有相关销售记录！');">
+          <button type="submit" class="btn btn-danger btn-sm">删除</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

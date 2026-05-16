@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}注册{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card card-shadow p-4">
+      <h2 class="page-title text-center mb-3">注册新账号</h2>
+      <p class="sub-text text-center mb-4">创建一个用于酒店运营系统的登录账户</p>
+      <form method="post">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.username.label }} {{ form.username(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.email.label }} {{ form.email(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.password.label }} {{ form.password(class="form-control") }}
+        </div>
+        {% if current_user.is_authenticated and current_user.role == 'admin' %}
+        <div class="form-check mb-3">
+          {{ form.is_admin(class="form-check-input") }} {{ form.is_admin.label(class="form-check-label") }}
+        </div>
+        {% endif %}
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary">注册</button>
+          <a href="{{ url_for('login') }}" class="btn btn-outline-secondary">已有账号？去登录</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

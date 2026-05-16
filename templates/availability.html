@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}房间预订{% endblock %}
+{% block content %}
+<div class="card card-shadow p-3 mb-3">
+  <h2 class="page-title mb-1">房间预订</h2>
+  <p class="sub-text mb-3">选择入住/离店日期和房型，系统会自动校验余量并生成订单</p>
+  <form method="post" class="row g-3">
+    {{ form.hidden_tag() }}
+    <div class="col-md-3">
+      {{ form.check_in_date.label }} {{ form.check_in_date(class="form-control") }}
+    </div>
+    <div class="col-md-3">
+      {{ form.check_out_date.label }} {{ form.check_out_date(class="form-control") }}
+    </div>
+    <div class="col-md-3">
+      {{ form.room_type_id.label }} {{ form.room_type_id(class="form-select") }}
+    </div>
+    <div class="col-md-2">
+      {{ form.rooms.label }} {{ form.rooms(class="form-control") }}
+    </div>
+    <div class="col-md-9">
+      {{ form.notes.label }} {{ form.notes(class="form-control") }}
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+      <button type="submit" class="btn btn-primary w-100">提交预订</button>
+    </div>
+  </form>
+</div>
+
+<div class="card card-shadow p-3">
+  <h5 class="mb-3">房型余量（实时）</h5>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>房型</th>
+          <th>单价（元/晚）</th>
+          <th>总房量</th>
+          <th>余量（所选日期范围）</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in availability_data %}
+        <tr>
+          <td>{{ row.room_type.name }}</td>
+          <td>{{ "%.2f"|format(row.room_type.price_per_night) }}</td>
+          <td>{{ row.room_type.total_rooms }}</td>
+          <td>{{ row.remaining }}</td>
+        </tr>
+      {% endfor %}
+      {% if not availability_data %}
+        <tr><td colspan="4" class="text-center text-muted">提交日期后显示余量</td></tr>
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+// 简易轮询，每30秒刷新余量（使用当前表单日期）
+function refreshRemaining() {
+  const ci = document.querySelector('[name="check_in_date"]').value;
+  const co = document.querySelector('[name="check_out_date"]').value;
+  fetch(`/api/room_remaining?check_in=${ci}&check_out=${co}`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data.data) return;
+      const rows = data.data.map(item => `
+        <tr>
+          <td>${item.room_type}</td>
+          <td>${item.price_per_night.toFixed(2)}</td>
+          <td>${item.total_rooms}</td>
+          <td>${item.remaining}</td>
+        </tr>`).join('');
+      const tbody = document.querySelector('table tbody');
+      if (tbody) tbody.innerHTML = rows;
+    })
+    .catch(() => {});
+}
+setInterval(refreshRemaining, 30000);
+</script>
+{% endblock %}
+

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>房型管理</h3>
+
+<!-- 日期范围选择 -->
+<div class="mb-3">
+  <form method="get" class="d-inline-flex align-items-center gap-2 flex-wrap">
+    <label for="days_back" class="form-label mb-0">查看过去天数：</label>
+    <select name="days_back" id="days_back" class="form-select form-select-sm" style="width:100px;" onchange="this.form.submit()">
+      <option value="0" {% if days_back == 0 %}selected{% endif %}>0天</option>
+      <option value="7" {% if days_back == 7 %}selected{% endif %}>7天</option>
+      <option value="14" {% if days_back == 14 %}selected{% endif %}>14天</option>
+      <option value="30" {% if days_back == 30 %}selected{% endif %}>30天</option>
+      <option value="60" {% if days_back == 60 %}selected{% endif %}>60天</option>
+      <option value="90" {% if days_back == 90 %}selected{% endif %}>90天</option>
+    </select>
+    <label for="days_ahead" class="form-label mb-0 ms-3">查看未来天数：</label>
+    <select name="days_ahead" id="days_ahead" class="form-select form-select-sm" style="width:100px;" onchange="this.form.submit()">
+      <option value="7" {% if days_ahead == 7 %}selected{% endif %}>7天</option>
+      <option value="14" {% if days_ahead == 14 %}selected{% endif %}>14天</option>
+      <option value="30" {% if days_ahead == 30 %}selected{% endif %}>30天</option>
+      <option value="60" {% if days_ahead == 60 %}selected{% endif %}>60天</option>
+      <option value="90" {% if days_ahead == 90 %}selected{% endif %}>90天</option>
+    </select>
+  </form>
+  <small class="text-muted ms-2">显示日期范围：{{ start_date }} 至 {{ end_date }}</small>
+</div>
+
+<!-- 总房量设置 -->
+<div class="mb-3">
+  <h5>总房量设置</h5>
+  <div class="d-flex flex-wrap gap-2">
+    {% for rt in room_types_list %}
+    <form method="post" style="display:inline;" onsubmit="return confirm('确定要修改 {{ rt.name }} 的总房量为新值吗？');">
+      <input type="hidden" name="room_type_id" value="{{ rt.id }}">
+      <label class="form-label mb-0">{{ rt.name }}：</label>
+      <input type="number" name="total_rooms" value="{{ rt.total_rooms }}" min="1" class="form-control form-control-sm d-inline-block" style="width:80px;">
+      <button type="submit" class="btn btn-sm btn-primary ms-1">更新</button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- 每日剩余数量表格 -->
+<h5>每日剩余数量明细</h5>
+<div class="table-responsive" style="max-height:600px; overflow-y:auto;">
+  <table class="table table-sm table-striped table-bordered table-hover">
+    <thead class="table-light sticky-top">
+      <tr>
+        <th>日期</th>
+        {% for rt in room_types_list %}
+        <th>{{ rt.name }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+    {% for day_info in daily_availability %}
+      <tr {% if day_info.date == today %}class="table-info"{% elif day_info.date < today %}class="table-secondary"{% endif %}>
+        <td>
+          <strong>{{ day_info.date.strftime('%Y-%m-%d') }}</strong>
+          {% if day_info.date == today %}<span class="badge bg-primary ms-1">今天</span>{% elif day_info.date < today %}<span class="badge bg-secondary ms-1">历史</span>{% endif %}
+          <br><small class="text-muted">{{ day_info.date.strftime('%A')[:3] }}</small>
+        </td>
+        {% for rt_info in day_info.room_types %}
+        <td class="text-center">
+          <form method="post" style="display:inline;" onsubmit="return confirm('确定要修改 {{ rt_info.room_type.name }} 在 {{ day_info.date.strftime('%Y-%m-%d') }} 的可用房间数吗？');">
+            <input type="hidden" name="date" value="{{ day_info.date.strftime('%Y-%m-%d') }}">
+            <input type="hidden" name="room_type_id_daily" value="{{ rt_info.room_type.id }}">
+            <input type="number" name="available_rooms" value="{{ rt_info.available_rooms }}" min="0" class="form-control form-control-sm" style="width:60px; display:inline-block; margin-bottom:2px;">
+            {% if rt_info.is_custom %}
+              <button type="submit" class="btn btn-sm btn-warning" title="已自定义">更新</button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="deleteDailySetting('{{ day_info.date.strftime('%Y-%m-%d') }}', {{ rt_info.room_type.id }})" title="恢复为总房量">恢复</button>
+            {% else %}
+              <button type="submit" class="btn btn-sm btn-primary">设置</button>
+            {% endif %}
+          </form>
+          <br>
+          {% if day_info.date < today %}
+            {# 历史日期显示历史数据 #}
+            <span class="text-muted">剩余: {{ rt_info.remaining }}</span>
+            <br><small class="text-muted">(已订{{ rt_info.booked }})</small>
+          {% else %}
+            {# 未来日期显示实时数据 #}
+            {% if rt_info.remaining <= 0 %}
+              <span class="fw-bold" style="color: #dc3545 !important;">剩余: {{ rt_info.remaining }}</span>
+            {% elif rt_info.remaining <= 3 %}
+              <span class="fw-bold" style="color: #ffc107 !important;">剩余: {{ rt_info.remaining }}</span>
+            {% else %}
+              <span class="fw-bold" style="color: #28a745 !important;">剩余: {{ rt_info.remaining }}</span>
+            {% endif %}
+            <br><small class="text-muted">(已订{{ rt_info.booked }})</small>
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="alert alert-info mt-3">
+  <strong>说明：</strong>
+  <ul class="mb-0">
+    <li>剩余数量 = 可用房间数（总房量或自定义值）- 已预订（该日期有重叠的订单）</li>
+    <li>红色表示无剩余，黄色表示剩余≤3间，绿色表示充足</li>
+    <li>修改总房量后，所有日期的剩余数量会自动重新计算</li>
+    <li>每日明细显示每天每种房型的实际剩余数量</li>
+    <li>蓝色行表示今天，灰色行表示历史日期（显示历史预订情况）</li>
+    <li>可以同时查看过去和未来的日期范围，便于分析历史趋势和未来规划</li>
+    <li>可以为任意日期设置该房型的可用房间数（覆盖总房量），黄色"更新"按钮表示已自定义</li>
+    <li>点击"恢复"按钮可删除自定义设置，恢复为总房量</li>
+  </ul>
+</div>
+
+<script>
+function deleteDailySetting(dateStr, roomTypeId) {
+  if (confirm('确定要删除该日期的自定义设置，恢复为总房量吗？')) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.innerHTML = `
+      <input type="hidden" name="delete_date" value="${dateStr}">
+      <input type="hidden" name="delete_room_type_id" value="${roomTypeId}">
+    `;
+    document.body.appendChild(form);
+    form.submit();
+  }
+}
+</script>
+{% endblock %}
+
